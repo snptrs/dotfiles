@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Claude Code status line - inspired by Starship prompt config
+# Claude Code status line
 
 input=$(cat)
 
@@ -12,7 +12,7 @@ dir="$cwd"
 if [ -n "$cwd" ]; then
   dir="${cwd/#$HOME/~}"
   # Check if we're in a git repo and truncate to repo root
-  git_root=$(git -C "$cwd" rev-parse --show-toplevel 2>/dev/null)
+  git_root=$(git --no-optional-locks -C "$cwd" rev-parse --show-toplevel 2>/dev/null)
   if [ -n "$git_root" ]; then
     dir=$(basename "$git_root")
   fi
@@ -21,7 +21,7 @@ fi
 # Git branch
 git_branch=""
 if [ -n "$cwd" ]; then
-  branch=$(git -C "$cwd" symbolic-ref --short HEAD 2>/dev/null)
+  branch=$(git --no-optional-locks -C "$cwd" symbolic-ref --short HEAD 2>/dev/null)
   if [ -n "$branch" ]; then
     git_branch="  $branch"
   fi
@@ -40,21 +40,20 @@ if [ -n "$five" ]; then
   rate_info=" 5h:$(printf '%.0f' "$five")%"
 fi
 
-# Build output with ANSI colors
-# cyan=directory, bright-black=git branch, model, context, rate limit
-CYAN='\033[36m'
+# Build output with ANSI colors: blue=directory, red=git branch, cyan=model
 BBLACK='\033[90m'
 RED='\033[31m'
 BLUE='\033[34m'
+CYAN='\033[36m'
 RESET='\033[0m'
 BOLD='\033[1m'
 
-printf "${CYAN}%s${RESET}" "$dir"
+printf "${BLUE}%s${RESET}" "$dir"
 if [ -n "$git_branch" ]; then
   printf "${RED}%s${RESET}" "$git_branch"
 fi
 if [ -n "$model" ]; then
-  printf "${BLUE} %s${RESET}" "$model"
+  printf "${CYAN} %s${RESET}" "$model"
 fi
 if [ -n "$ctx_info" ]; then
   printf "${BBLACK}%s${RESET}" "$ctx_info"
