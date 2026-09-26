@@ -25,6 +25,9 @@ end
 
 set -g sponge_delay 5
 
+# Beats the org default model setting (which picks Sonnet outside plan mode)
+set -gx ANTHROPIC_MODEL opus
+
 if status is-interactive
 # Commands to run in interactive sessions can go here
 {{- if eq .chezmoi.arch "arm64" }}
