@@ -13,7 +13,7 @@ function pj
         cd $session
     end
 
-    zellij attach -c "$session_name"
+    # zellij attach -c "$session_name"
 
     # if not tmux has-session -t "$session_name"
     # tmux new-session -A -s "$session_name" -c "$session"
