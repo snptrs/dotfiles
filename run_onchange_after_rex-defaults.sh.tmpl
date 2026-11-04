@@ -1,0 +1,18 @@
+{{- if eq .chezmoi.os "darwin" -}}
+#!/bin/bash
+
+# Rex GUI settings. Only portable keys; the plist also holds per-machine state.
+# darkThemeID is left out because it points at a custom theme that isn't synced.
+# Quit Rex before applying or it may overwrite these on its next save.
+
+d="defaults write com.superlogical.rex"
+
+$d Workspace.lightThemeID -string merino-light
+$d Workspace.darkUsesExtendedThemePalette -bool true
+$d Workspace.paneDensity -string comfortable
+$d Workspace.inactivePaneFadeMode -string both
+$d Workspace.activePaneBorderOpacity -float 1
+$d Workspace.appIcon -string dark
+$d Workspace.appIconVisibility -string dockOnly
+$d Workspace.playsProgramActivitySounds -bool false
+{{ end -}}
