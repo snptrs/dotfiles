@@ -18,3 +18,5 @@ node_modules
 .claude/.runtime/
 .claude/settings.local.json
 .claude/worktrees/
+
+**/.claude/.cc-writes/
