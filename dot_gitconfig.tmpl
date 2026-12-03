@@ -6,6 +6,15 @@
   email = {{ .work_email }}
   {{- end }}
 
+
+# Must precede the includeIfs below so they can override it
+[credential "https://github.com"]
+  helper =
+  helper = !/usr/bin/env gh auth git-credential
+[credential "https://gist.github.com"]
+  helper =
+  helper = !/usr/bin/env gh auth git-credential
+
 {{- if eq .is_work_mac false }}
 
 [includeIf "gitdir:~/Work/"]
@@ -65,10 +74,3 @@
   hunk-header-decoration-style = blue box
   hunk-header-file-style       = red
   hunk-header-style            = file line-number syntax
-
-[credential "https://github.com"]
-  helper =
-  helper = !/usr/bin/env gh auth git-credential
-[credential "https://gist.github.com"]
-  helper =
-  helper = !/usr/bin/env gh auth git-credential

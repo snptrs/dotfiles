@@ -1,2 +1,7 @@
 [user]
   email = {{ .personal_email }}
+
+# Push as snptrs regardless of which gh account is active
+[credential "https://github.com"]
+  helper =
+  helper = "!f() { test \"$1\" = get && printf 'username=snptrs\\npassword=%s\\n' \"$(gh auth token --user snptrs)\"; }; f"
