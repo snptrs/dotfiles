@@ -1,5 +1,5 @@
 [tools]
-node = "24.22.1"
+node = "24.22.3"
 "npm:intelephense" = "1.16.5"
 pnpm = "11.25.0"
 yarn = "1.22.22"
