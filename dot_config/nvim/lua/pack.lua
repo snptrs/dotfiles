@@ -42,7 +42,6 @@ vim.pack.add {
   'https://github.com/akinsho/git-conflict.nvim',
   'https://github.com/monaqa/dial.nvim',
   'https://github.com/MeanderingProgrammer/render-markdown.nvim',
-  'https://github.com/wakatime/vim-wakatime',
   'https://github.com/nmac427/guess-indent.nvim',
   'https://github.com/stevearc/quicker.nvim',
   'https://github.com/umutondersu/smart-newline.nvim',
