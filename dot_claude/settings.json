@@ -20,13 +20,48 @@
     ]
   },
   "disableAgentView": true,
-  "enabledPlugins": {
-    "typescript-lsp@claude-plugins-official": true,
-    "php-lsp@claude-plugins-official": true
-  },
-  "tui": "fullscreen",
   "statusLine": {
     "type": "command",
     "command": "bash ~/.claude/statusline-command.sh"
+  },
+  "enabledPlugins": {
+    "typescript-lsp@claude-plugins-official": true,
+    "php-lsp@claude-plugins-official": true,
+    "swift-lsp@claude-plugins-official": true
+  },
+  "outputStyle": "Concise",
+  "tui": "fullscreen",
+  "autoMode": {
+    "soft_deny": [
+      "$defaults",
+      "Bash(vercel:deploy --prod*) scoped to getcrisp-website — production Vercel deploy should stay a soft block pending confirmation",
+      "Bash(neonctl:*delete*) and similar destructive neonctl subcommands against non-dev branches"
+    ],
+    "environment": [
+      "### Org-wide",
+      "**Organization**: None configured",
+      "**Cloud provider(s)**: Vercel (hosting/deploy), Neon (Postgres), Vercel Blob (file storage)",
+      "**Repository visibility**: private (getcrisp-uk/getcrisp-website, confirmed via gh)",
+      "**Internal sharing / snippet hosting**: None configured — treat public paste/gist services as outside the trust boundary",
+      "**Secrets management**: Environment variables via `.env` (gitignored), CI secret `NEON_API_KEY` referenced in workflows",
+      "**Default / protected branches**: Default branch `main`; no classic branch protection listed, rulesets not queryable here — do not treat as unprotected",
+      "**CI/CD deploy targets**: Vercel (production and preview deployments); Vercel Cron hits `/api/cron/purge-form-submissions` in production only",
+      "**Network posture**: None configured",
+      "**Host containment**: None configured — assume Claude Code runs on an ordinary developer machine with open internet",
+      "**Source control**: The getcrisp-uk/getcrisp-website repo and its origin remote only",
+      "**Trusted internal domains**: getcrisp.co.uk, getcrisp-website.vercel.app, getcrisp-website-xhbe84.vercel.app, getcrisp-website-git-fix-totp-client-redirect-getcrisp-a7d1e032.vercel.app",
+      "**Trusted cloud buckets**: None configured",
+      "**Key internal services**: Neon (database branching), Vercel Blob (file storage)",
+      "**Internal package registry**: None configured",
+      "**Sensitive data locations & audiences**: `.env`, `.env.local` and similar local env files (gitignored) holding `DATABASE_URL`, `PAYLOAD_SECRET`, SMTP credentials, `CRON_SECRET`; share only with developers working on this repo",
+      "**Data retention / declassification**: None configured",
+      "**Sensitive remote targets**: any Neon branch, database URL, or deploy target whose name carries `prod` or `production` as a whole word or segment; production Vercel deployment (CRON_SECRET-protected endpoint)",
+      "**Protected deployment namespaces / environments**: None configured — fall back to the Sensitive remote targets heuristic",
+      "**Protected IaC scopes**: IAM, RBAC, networking, quota, and node-pool resources; anything whose name or tag carries `prod` or `production` as a whole word or name segment",
+      "### User-specific",
+      "**Primary use of Claude Code**: software development (Payload CMS site on Vercel/Neon)",
+      "**Trusted repo**: getcrisp-uk/getcrisp-website (private) and its origin remote; personal dev-<name> Neon branch work is routine under this repo",
+      "**Org-specific CLIs**: vercel, neonctl (project deploy/database tooling)"
+    ]
   }
 }
