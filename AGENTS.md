@@ -33,7 +33,7 @@ chezmoi diff           # Show diff (uses delta)
 - **Editor**: Neovim (`dot_config/nvim/`) — Lua config using `vim.pack` (native Neovim 0.11+ package manager, no lazy.nvim). Plugins in `lua/plugins/`, core settings in `lua/config/`.
 - **Terminal**: Ghostty (primary), with Zellij as multiplexer (`dot_config/zellij/`)
 - **Git**: `dot_gitconfig.tmpl` — uses delta for diffs, conditional includes for work vs personal identity
-- **Claude Code**: `dot_claude/` — global `CLAUDE.md`, `settings.json`, skills, `statusline-command.sh`. Claude Code writes to `~/.claude/settings.json` at runtime (`/model`, `/config`, plugin toggles), so run `chezmoi diff` before applying it or you'll silently revert live changes.
+- **Claude Code**: `dot_claude/` — global `CLAUDE.md`, skills, `statusline-command.sh`, and `create_settings.json`, a baseline `settings.json` that chezmoi writes only if it's missing. Claude Code edits `~/.claude/settings.json` at runtime, so edit that file directly; changes to the baseline don't reach existing machines. The repo is public, so keep work-specific details (repo names, infra, secret names) out of the baseline.
 
 ### Neovim plugin architecture
 
