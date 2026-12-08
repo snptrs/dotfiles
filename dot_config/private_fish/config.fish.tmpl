@@ -9,6 +9,7 @@ fish_add_path /Users/seanpeters/.local/bin # uv
 fish_add_path /Users/seanpeters/.opencode/bin
 fish_add_path /Users/seanpeters/.deno/bin
 fish_add_path /Users/seanpeters/go/bin
+fish_add_path /Users/seanpeters/Library/pnpm/bin # pnpm globals
 
 # Hydro prompt
 set -g hydro_cmd_duration_threshold 5000
@@ -27,6 +28,9 @@ set -g sponge_delay 5
 
 # Beats the org default model setting (which picks Sonnet outside plan mode)
 set -gx ANTHROPIC_MODEL opus
+
+# 1Password SSH agent
+set -gx SSH_AUTH_SOCK "$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
 
 # Homebrew on PATH for non-interactive login shells too (GUI apps like BBEdit read this)
 {{- if eq .chezmoi.arch "arm64" }}
@@ -92,10 +96,3 @@ zoxide init fish | source
 #starship init fish | source
 
 end
-
-# pnpm
-set -gx PNPM_HOME "/Users/seanpeters/Library/pnpm"
-if not string match -q -- "$PNPM_HOME/bin" $PATH
-  set -gx PATH "$PNPM_HOME/bin" $PATH
-end
-# pnpm end
