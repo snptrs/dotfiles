@@ -6,7 +6,6 @@ fish_add_path /Users/seanpeters/.orbstack/bin
 fish_add_path /opt/homebrew/opt/sqlite/bin
 fish_add_path /Users/seanpeters/.lando/bin
 fish_add_path /Users/seanpeters/.local/bin # uv
-fish_add_path /Users/seanpeters/.opencode/bin
 fish_add_path /Users/seanpeters/.deno/bin
 fish_add_path /Users/seanpeters/go/bin
 fish_add_path /Users/seanpeters/Library/pnpm/bin # pnpm globals
@@ -53,39 +52,21 @@ set -gx RIPGREP_CONFIG_PATH ~/.config/ripgrep/.ripgreprc
 set -gx ZELLIJ_CONFIG_DIR ~/.config/zellij
 set -gx STARSHIP_LOG error
 
-bind \ec pet-select
 bind \cs history-pager
 bind \ep pj
 
-# Ghostty: `keybind = super+g=text:\x1B\x07`
-# This binds the ESC+BELL sequence (\e\a) to launch the Zellij project switcher.
-function __ghostty_zj --description "Ghostty keybind handler: run zj"
-    # Ensure we don't leave partial escape sequences in the prompt.
-    commandline -f repaint
-    zj
-    commandline -f repaint
-end
-bind \e\a __ghostty_zj
-bind -M insert \e\a __ghostty_zj
-
 set -gx LS_COLORS (vivid generate ansi)
 
-abbr -a cht cht.sh
-abbr -a chts cht.sh --shell
+abbr -a cm chezmoi
 abbr -a cme chezmoi edit
 abbr -a cma chezmoi apply
 abbr -a cms chezmoi status
 abbr -a snb snibbets
 abbr -a lg lazygit
-abbr -a cm chezmoi
-abbr -a tm tmux
-abbr -a pss "pet search --color"
 abbr -a dotdot --regex '^\.\.+$' --function multicd
-abbr -a imactnl "ssh -L 8080:localhost:80 -L 3000:localhost:3000 -L 3306:db:3306 -N -T seanpeters@seans-imac"
 abbr -a dcu "docker compose up -d"
 abbr -a dcd "docker compose down"
 abbr -a dce "docker compose exec app sh"
-abbr -a updatepj "fd -d 1 -t d . ~/Work/Code/Projects ~/Code/Projects ~/Code/Projects/elevate 2>/dev/null | xargs -I {} zoxide add -s 0 {}"
 
 zoxide init fish | source
 
