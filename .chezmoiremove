@@ -37,3 +37,5 @@
 .claude/skills/write-plan
 
 .config/nvim/lua/plugins/amp.lua
+
+.config/restic
