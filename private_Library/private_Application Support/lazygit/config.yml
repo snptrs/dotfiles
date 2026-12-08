@@ -7,8 +7,6 @@ os:
 gui:
   sidePanelWidth: 0.25
   expandFocusedSidePanel: true
-  authorColors:
-    "*": "#f3be7c"
   theme:
     activeBorderColor:
       - "#b4d4cf"
@@ -31,3 +29,5 @@ gui:
       - "#d8647e"
     defaultFgColor:
       - "#cdcdcd"
+    authorColors:
+      "*": "#f3be7c"
