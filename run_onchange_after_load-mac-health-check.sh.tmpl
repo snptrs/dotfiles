@@ -1,0 +1,10 @@
+{{- if eq .chezmoi.os "darwin" -}}
+#!/bin/bash
+# Reloads the agent whenever its plist changes.
+# Hashes the rendered plist so a changed ping URL also triggers a reload.
+# plist hash: {{ includeTemplate "private_Library/LaunchAgents/dev.snptrs.mac-health-check.plist.tmpl" . | sha256sum }}
+
+plist="$HOME/Library/LaunchAgents/dev.snptrs.mac-health-check.plist"
+launchctl bootout "gui/$(id -u)" "$plist" 2>/dev/null
+launchctl bootstrap "gui/$(id -u)" "$plist"
+{{ end -}}

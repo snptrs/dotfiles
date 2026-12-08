@@ -1,0 +1,135 @@
+#!/bin/bash
+# Daily check of DNS/security settings plus a diff of persistence items
+# (launch agents/daemons, extensions, profiles, cron) against the last run.
+# Notifies only on failures or changes. Run with --verbose to print everything.
+# Runs as the user (no root), so root-only state like BTM login items isn't covered.
+# If HC_PING_URL is set (by the LaunchAgent), pings healthchecks.io so missed runs alert;
+# the ping fails when any settings check fails.
+
+export PATH="/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+export LC_ALL=C  # launchd has no locale; keeps sort order stable between runs
+
+STATE_DIR="$HOME/Library/Application Support/mac-health-check"
+LOG="$HOME/Library/Logs/mac-health-check.log"
+VERBOSE=0
+[ "$1" = "--verbose" ] && VERBOSE=1
+mkdir -p "$STATE_DIR"
+
+hc() { [ -n "$HC_PING_URL" ] && curl -fsS -m 10 --retry 5 -o /dev/null "$@"; }
+hc "$HC_PING_URL/start"
+
+fails=()
+pass() { [ $VERBOSE = 1 ] && echo "ok    $1"; }
+fail() { fails+=("$1"); [ $VERBOSE = 1 ] && echo "FAIL  $1"; }
+check() { # check <label> <command...>: passes if the command exits 0
+  local label=$1; shift
+  if "$@" >/dev/null 2>&1; then pass "$label"; else fail "$label"; fi
+}
+
+# --- Settings ---
+
+online=0
+curl -s -m 5 -o /dev/null https://example.com && online=1
+
+check "Primary DNS resolver is Tailscale" \
+  sh -c "scutil --dns | awk '/^resolver #1/{f=1} f&&/nameserver\[0\]/{print \$3; exit}' | grep -qx 100.100.100.100"
+check "Tailscale DNS resolvers are Cloudflare 1.1.1.2" \
+  sh -c "tailscale dns status 2>/dev/null | grep -q '1\.1\.1\.2'"
+
+if [ $online = 1 ]; then
+  check "Malware test domain is blocked" \
+    sh -c "dscacheutil -q host -a name malware.testcategory.com | grep -q '0\.0\.0\.0'"
+  check "NextDNS not in use" \
+    sh -c "curl -sL -m 10 https://test.nextdns.io | grep -q '\"unconfigured\"'"
+  # nscurl uses Apple's URL loading stack, which Filtr filters; plain curl isn't.
+  # It exits 0 even when the load fails, so match the error text.
+  check "Filtr blocks ad URL in apps" \
+    sh -c "nscurl -o /dev/null https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js 2>&1 | grep -q 'Load failed'"
+else
+  [ $VERBOSE = 1 ] && echo "skip  network checks (offline)"
+fi
+
+# Enabled sits right after ControlProviderDesignatedRequirement in Wipr's archived NEURLFilterConfiguration.
+check "Filtr URL filter enabled" \
+  sh -c "plutil -p /Library/Preferences/com.apple.networkextension.plist | grep -A6 '\"ControlProviderDesignatedRequirement\"' | grep -q '\"Enabled\" => true'"
+check "FileVault on" sh -c "fdesetup status | grep -q 'FileVault is On'"
+check "Firewall on" sh -c "/usr/libexec/ApplicationFirewall/socketfilterfw --getglobalstate | grep -q enabled"
+check "Gatekeeper on" sh -c "spctl --status | grep -q 'assessments enabled'"
+check "SIP on" sh -c "csrutil status | grep -q enabled"
+for key in AutomaticallyInstallMacOSUpdates CriticalUpdateInstall ConfigDataInstall; do
+  check "SoftwareUpdate $key" sh -c "[ \"\$(defaults read /Library/Preferences/com.apple.SoftwareUpdate $key 2>/dev/null)\" = 1 ]"
+done
+
+xp_date=$(xprotect version 2>/dev/null | sed -n 's/.*Installed: \([0-9-]*\).*/\1/p')
+if [ -n "$xp_date" ]; then
+  xp_age=$(( ($(date +%s) - $(date -j -f %Y-%m-%d "$xp_date" +%s)) / 86400 ))
+  if [ "$xp_age" -le 45 ]; then pass "XProtect updated ${xp_age}d ago"; else fail "XProtect not updated in ${xp_age} days"; fi
+else
+  fail "XProtect version unreadable"
+fi
+
+# --- Persistence snapshot ---
+
+# Strip version/hash suffixes (e.g. NetworkExtension.foo.1.104.7) so updates don't show as new items.
+labels() {
+  launchctl print "$1" 2>/dev/null \
+    | awk '/^\tservices = \{/{f=1;next} f&&/^\t\}/{exit} f{print $NF}' \
+    | grep -v -e '^com\.apple\.' -e '^application\.' \
+    | sed -E 's/\.[0-9a-f]{32,}$//; s/(\.[0-9]+)+$//' | sort -u
+}
+plists() {
+  for f in "$1"/*.plist; do
+    [ -e "$f" ] || continue
+    prog=$(plutil -extract Program raw -o - "$f" 2>/dev/null || plutil -extract ProgramArguments.0 raw -o - "$f" 2>/dev/null)
+    echo "$f -> $prog"
+  done
+}
+
+snapshot() {
+  echo "## LaunchAgent/Daemon plists"
+  plists "$HOME/Library/LaunchAgents"; plists /Library/LaunchAgents; plists /Library/LaunchDaemons
+  echo "## Loaded user services (non-Apple)"; labels "gui/$(id -u)"
+  echo "## Loaded system services (non-Apple)"; labels system
+  echo "## System extensions"
+  systemextensionsctl list 2>/dev/null | awk -F'\t' 'NF>=4 && $3!="teamID"{print $3, $4}' | sed -E 's/ \(.*//' | sort -u
+  echo "## Kernel extensions (non-Apple)"
+  kmutil showloaded --list-only 2>/dev/null | awk '{print $6}' | grep -v '^com\.apple\.' | sort -u
+  echo "## Configuration profiles"; profiles list 2>&1 | grep -o 'profileIdentifier: .*' | sort
+  echo "## Crontab"; crontab -l 2>/dev/null
+  for d in /Library/StartupItems /Library/Security/SecurityAgentPlugins /Library/DirectoryServices/PlugIns \
+           /Library/ScriptingAdditions "$HOME/Library/ScriptingAdditions"; do
+    echo "## $d"; ls -1 "$d" 2>/dev/null
+  done
+}
+
+snapshot > "$STATE_DIR/current.txt"
+changes=""
+if [ -f "$STATE_DIR/baseline.txt" ]; then
+  changes=$(diff "$STATE_DIR/baseline.txt" "$STATE_DIR/current.txt" | grep '^[<>]' | sed 's/^</removed:/; s/^>/added:  /')
+fi
+# Each change is reported once, then becomes the new baseline.
+mv "$STATE_DIR/current.txt" "$STATE_DIR/baseline.txt"
+
+# --- Report ---
+
+report=$(
+  echo "=== $(date '+%Y-%m-%d %H:%M') ==="
+  [ ${#fails[@]} = 0 ] && echo "All settings checks passed" || printf 'FAIL  %s\n' "${fails[@]}"
+  [ -n "$changes" ] && { echo "Persistence changes:"; echo "$changes"; }
+)
+echo "$report" >> "$LOG"
+# A non-zero exit status in the URL marks the healthchecks.io check as failed.
+hc --data-raw "$report" "$HC_PING_URL/${#fails[@]}"
+
+[ $VERBOSE = 1 ] && [ -n "$changes" ] && { echo; echo "Persistence changes:"; echo "$changes"; }
+
+if [ ${#fails[@]} -gt 0 ] || [ -n "$changes" ]; then
+  n_changes=$(printf '%s' "$changes" | grep -c .)
+  msg="${#fails[@]} failed check(s), ${n_changes} persistence change(s). See ~/Library/Logs/mac-health-check.log"
+  if command -v terminal-notifier >/dev/null; then
+    terminal-notifier -title "Mac health check" -message "$msg" -open "file://$LOG" -sound default
+  else
+    osascript -e "display notification \"$msg\" with title \"Mac health check\" sound name \"default\""
+  fi
+fi
+exit 0

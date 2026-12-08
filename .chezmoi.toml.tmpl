@@ -1,6 +1,7 @@
 {{- $personal_email := promptStringOnce . "personal_email" "Personal email address" -}}
 {{- $work_email := promptStringOnce . "work_email" "Work email address" -}}
 {{- $is_work_mac := promptBoolOnce . "is_work_mac" "Is this a work Mac" -}}
+{{- $mac_health_check_hc_url := promptStringOnce . "mac_health_check_hc_url" "Mac health check healthchecks.io ping URL (blank to skip)" -}}
 {{- if eq .chezmoi.arch "arm64" -}}
 cd.command = "/opt/homebrew/bin/fish"
 {{- else -}}
@@ -17,3 +18,4 @@ work_email = {{ $work_email | quote }}
 is_work_mac = {{ $is_work_mac }}
 work_git_config = "~/Work/.gitconfig"
 notes_directories = "~/Code/Projects/til"
+mac_health_check_hc_url = {{ $mac_health_check_hc_url | quote }}

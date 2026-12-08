@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>dev.snptrs.mac-health-check</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>{{ .chezmoi.homeDir }}/.local/bin/mac-health-check</string>
+	</array>
+	{{- with index . "mac_health_check_hc_url" }}
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>HC_PING_URL</key>
+		<string>{{ . }}</string>
+	</dict>
+	{{- end }}
+	<!-- Missed runs (asleep at 10:00) fire on wake. -->
+	<key>StartCalendarInterval</key>
+	<dict>
+		<key>Hour</key>
+		<integer>10</integer>
+		<key>Minute</key>
+		<integer>0</integer>
+	</dict>
+	<key>StandardErrorPath</key>
+	<string>{{ .chezmoi.homeDir }}/Library/Logs/mac-health-check.err.log</string>
+</dict>
+</plist>
