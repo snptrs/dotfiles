@@ -1,7 +1,12 @@
 require 'plugins.vague'
 require 'plugins.mini'
 require 'plugins.arrow'
-require 'plugins.blink'
+-- NVIM_COMPLETION=blink to use blink.cmp instead of mini.completion
+if vim.env.NVIM_COMPLETION == 'blink' then
+  require 'plugins.blink'
+else
+  require 'plugins.mini-completion'
+end
 require 'plugins.lazydev'
 require 'plugins.lsp'
 require 'plugins.snacks'
