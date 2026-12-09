@@ -20,7 +20,7 @@ vim.pack.add {
 
   -- completion
   'https://github.com/rafamadriz/friendly-snippets',
-  { src = 'https://github.com/Saghen/blink.cmp', version = 'v1.10.1' },
+  { src = 'https://github.com/Saghen/blink.cmp', version = 'v1.10.2' },
 
   -- lsp stack
   'https://github.com/williamboman/mason.nvim',
