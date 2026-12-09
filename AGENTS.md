@@ -39,8 +39,8 @@ chezmoi diff           # Show diff (uses delta)
 
 Uses `vim.pack.add` (Neovim 0.11+ native). Plugin config files in `lua/plugins/` are loaded via `lua/plugins/init.lua`. Key plugins:
 
-- **mini.nvim** — core utilities (files, pick, extra, bufremove)
-- **blink.cmp** — completion (pinned to v1.10.1)
+- **mini.nvim** — core utilities (files, pick, extra, bufremove) and completion (mini.completion is the default completion plugin)
+- **blink.cmp** — alternative completion, pinned to v1.10.2 and only set up when `NVIM_COMPLETION=blink`
 - **Mason** + mason-tool-installer — LSP/formatter management
 - **conform.nvim** — format on save (most filetypes); PHP excluded from `format_on_save` due to pint needing `format_after_save`
 - **snacks.nvim** — lazygit integration, zen mode, terminal, buffer management
