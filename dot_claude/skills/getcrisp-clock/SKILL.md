@@ -1,6 +1,6 @@
 ---
 name: getcrisp-clock
-description: Rules for logging, reviewing, editing and planning the user's own GetCrisp Clock (formerly CoClock) time entries with the coclock MCP tools. Use whenever the user asks to log time, fill a gap in their day, add a standup, fix or delete an entry, or check hours or totals in GetCrisp Clock or CoClock.
+description: Rules for logging, reviewing, editing and planning the user's own GetCrisp Clock (formerly CoClock) time entries with the coclock MCP tools. Use whenever the user asks to log time, fill a gap in their day, add a standup, fix or delete an entry, or check hours or totals in GetCrisp Clock, CoClock or ClockSlop (the user's nickname for GetCrisp Clock).
 ---
 
 These are the user's personal habits, so logged time looks like their own. They're the same rules as the `clockify` skill, adapted for GetCrisp Clock's MCP server (tools named `mcp__coclock__*`), whose own instructions cover how the app works. If the user doesn't say which tracker they mean, ask.
