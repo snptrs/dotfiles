@@ -49,7 +49,6 @@ set -x FZF_DEFAULT_OPTS --cycle --layout=reverse --border --height=90% --marker=
 set -Ux BAT_THEME base16
 set -gx fzf_diff_highlighter delta --diff-so-fancy --width=20 --paging=never
 set -gx RIPGREP_CONFIG_PATH ~/.config/ripgrep/.ripgreprc
-set -gx ZELLIJ_CONFIG_DIR ~/.config/zellij
 set -gx STARSHIP_LOG error
 
 bind \cs history-pager
@@ -71,8 +70,6 @@ abbr -a dce "docker compose exec app sh"
 zoxide init fish | source
 
 #rbenv init - fish | source
-
-#eval (zellij setup --generate-auto-start fish | string collect)
 
 #starship init fish | source
 

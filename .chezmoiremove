@@ -39,3 +39,14 @@
 .config/nvim/lua/plugins/amp.lua
 
 .config/restic
+
+.config/Stats.plist
+.config/alacritty
+.config/flashspace
+.config/iterm2
+.config/kitty
+.config/opencode
+.config/tmux
+.config/wezterm
+.config/zellij
+.config/fish/functions/zj.fish
