@@ -1,0 +1,66 @@
+#!/bin/bash
+# Keeps the iCloud Audiobooks folder lean: audio (mp3/m4b) evicted to the cloud,
+# ebooks, covers and Calibre metadata pinned ("Keep Downloaded") and downloaded.
+# Pins per file: pinning the folder would pin the audio too.
+# Pinning uses the xattr Finder's Keep Downloaded sets (undocumented).
+# brctl evict/download are hidden subcommands but still work.
+#
+# Usage: audiobooks-icloud-sync [--evict-all] [DIR]
+#   --evict-all: unpin and evict every file under DIR, whatever its type.
+
+PIN_XATTR='com.apple.fileprovider.pinned#PX'
+JOBS=8
+
+# Evicts the NUL-separated paths on stdin, $JOBS at a time.
+# Prints "<evicted> <failed>". Skips files already off disk (0 allocated blocks).
+evict_parallel() {
+  xargs -0 -P "$JOBS" -n 1 sh -c '
+    [ "$(stat -f %b "$1")" -gt 0 ] || exit 0
+    brctl evict "$1" >/dev/null 2>&1 && echo ok || echo fail
+  ' _ | awk '/ok/{e++} /fail/{f++} END{print e+0, f+0}'
+}
+
+evict_all=0
+if [ "$1" = "--evict-all" ]; then
+  evict_all=1
+  shift
+  [ -n "$1" ] || { echo "--evict-all needs a folder"; exit 1; }
+fi
+
+DIR="${1:-$HOME/Library/Mobile Documents/com~apple~CloudDocs/Media/Books/Library}"
+
+cd "$DIR" || { echo "Folder not found: $DIR"; exit 1; }
+
+if [ "$evict_all" -eq 1 ]; then
+  unpinned=0 failed=0
+  # Unpin dirs too, or pinned folders re-download their contents
+  while IFS= read -r -d '' f; do
+    if xattr "$f" 2>/dev/null | grep -qF "$PIN_XATTR"; then
+      xattr -d "$PIN_XATTR" "$f" && unpinned=$((unpinned + 1)) || failed=$((failed + 1))
+    fi
+  done < <(find . ! -name .DS_Store -print0)
+  read -r evicted evict_failed < <(find . -type f ! -name .DS_Store -print0 | evict_parallel)
+  failed=$((failed + evict_failed))
+  echo "Unpinned $unpinned, evicted $evicted, failed $failed"
+  [ "$failed" -eq 0 ]
+  exit
+fi
+
+pinned=0 downloaded=0 evicted=0 failed=0
+
+while IFS= read -r -d '' f; do
+  if ! xattr "$f" 2>/dev/null | grep -qF "$PIN_XATTR"; then
+    xattr -w "$PIN_XATTR" 1 "$f" && pinned=$((pinned + 1)) || failed=$((failed + 1))
+  fi
+  # 0 allocated blocks = not on disk
+  if [ "$(stat -f %b "$f")" -eq 0 ]; then
+    brctl download "$f" >/dev/null 2>&1 && downloaded=$((downloaded + 1)) || failed=$((failed + 1))
+  fi
+done < <(find . -type f \( -iname '*.epub' -o -iname '*.jpg' -o -iname '*.opf' \
+  -o -iname '*.azw3' -o -iname '*.pdf' -o -iname '*.mobi' \) -print0)
+
+read -r evicted evict_failed < <(find . -type f \( -iname '*.mp3' -o -iname '*.m4b' \) -print0 | evict_parallel)
+failed=$((failed + evict_failed))
+
+echo "Pinned $pinned, downloaded $downloaded, evicted $evicted, failed $failed"
+[ "$failed" -eq 0 ]
