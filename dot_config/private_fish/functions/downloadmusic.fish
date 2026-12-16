@@ -5,5 +5,6 @@ function downloadmusic
     end
 
     set -l url $argv[1]
-    gamdl --no-synced-lyrics -c /Users/seanpeters/.gamdl/cookies.txt "$url"
+    # Auth comes from ~/.gamdl/config.yml (set via `gamdl auth`)
+    gamdl rip --no-lyrics-file "$url"
 end
